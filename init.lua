@@ -152,29 +152,30 @@ require('lazy').setup({
             vim.keymap.set(mode or 'n', keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
           end
 
-          map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
-          map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
-          map('grr', function()
-            Snacks.picker.lsp_references()
-          end, '[G]oto [R]eferences')
-          map('gri', function()
-            Snacks.picker.lsp_implementations()
-          end, '[G]oto [I]mplementation')
-          map('grd', function()
-            Snacks.picker.lsp_definitions()
-          end, '[G]oto [D]efinition')
-          map('grD', function()
-            Snacks.picker.lsp_declarations()
-          end, '[G]oto [D]eclaration')
-          map('grt', function()
-            Snacks.picker.lsp_type_definitions()
-          end, '[G]oto [T]ype Definition')
-          map('gO', function()
-            Snacks.picker.lsp_symbols()
-          end, 'Open Document Symbols')
-          map('gW', function()
-            Snacks.picker.lsp_workspace_symbols()
-          end, 'Open Workspace Symbols')
+          local function picker(name)
+            return function()
+              Snacks.picker[name]()
+            end
+          end
+
+          -- Each action on Neovim's gr* key and under <leader>L, where which-key lists them.
+          for _, m in ipairs {
+            { 'grd', '<leader>Ld', picker 'lsp_definitions', 'Goto [D]efinition' },
+            { 'grD', '<leader>LD', picker 'lsp_declarations', 'Goto [D]eclaration' },
+            { 'grr', '<leader>Lr', picker 'lsp_references', '[R]eferences' },
+            { 'gri', '<leader>LI', picker 'lsp_implementations', 'Goto [I]mplementation' },
+            { 'grt', '<leader>Lt', picker 'lsp_type_definitions', 'Goto [T]ype Definition' },
+            { 'grn', '<leader>Ln', vim.lsp.buf.rename, 'Re[n]ame' },
+            { 'gra', '<leader>La', vim.lsp.buf.code_action, 'Code [A]ction', { 'n', 'x' } },
+            { 'gO', '<leader>Ls', picker 'lsp_symbols', 'Document [S]ymbols' },
+            { 'gW', '<leader>LS', picker 'lsp_workspace_symbols', 'Workspace [S]ymbols' },
+          } do
+            local gr_keys, leader_keys, func, desc, mode = unpack(m)
+            map(gr_keys, func, desc, mode)
+            map(leader_keys, func, desc, mode)
+          end
+          map('<leader>Le', vim.diagnostic.open_float, 'Line diagnostics ([E]rrors)')
+          map('<leader>LE', picker 'diagnostics_buffer', 'Buffer diagnostics ([E]rrors)')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
 

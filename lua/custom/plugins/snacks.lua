@@ -24,6 +24,13 @@ return {
       desc = 'Grep Files',
     },
     {
+      '<leader>sj',
+      function()
+        Snacks.picker.jumps()
+      end,
+      desc = 'Search [J]umps (<C-o> back, <C-i> forward)',
+    },
+    {
       '<leader><space>',
       function()
         Snacks.picker.buffers()
