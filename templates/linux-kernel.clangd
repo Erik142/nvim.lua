@@ -1,0 +1,18 @@
+# clangd config for a Linux kernel tree built with GCC (written by :ClangdKernelConfig).
+# Generate the database after a build:  make [ARCH=... CROSS_COMPILE=...] compile_commands.json
+# Not needed for LLVM=1 builds, whose flags clang understands.
+CompileFlags:
+  # clangd drops unknown GCC-only flags (-fconserve-stack, ...) by itself; these
+  # ones it accepts but then fails on.
+  Remove:
+    - -mabi=lp64 # arm64: "unknown target ABI 'lp64'", no AST at all
+    - -fsanitize=bounds-strict
+    - -mrecord-mcount
+    - -fplugin=* # GCC plugins can't load into clang
+    - -fplugin-arg-*
+Diagnostics:
+  # kernel style doesn't follow clang-tidy's or include-cleaner's rules
+  ClangTidy:
+    Remove: '*'
+  UnusedIncludes: None
+  MissingIncludes: None

@@ -235,7 +235,19 @@ require('lazy').setup({
         clangd = {
           -- Neovim logs a server's stderr at ERROR level; clangd's info output
           -- otherwise grows lsp.log by hundreds of MB.
-          cmd = { 'clangd', '--log=error' },
+          cmd = {
+            'clangd',
+            '--log=error',
+            -- ask cross compilers (aarch64-poky-linux-gcc, arm-none-eabi-g++, ...)
+            -- for their system include paths and sysroot. clangd runs any
+            -- matching compiler named in compile_commands.json, so the globs
+            -- stay narrow; set CLANGD_QUERY_DRIVER for other toolchains.
+            '--query-driver=' .. (vim.env.CLANGD_QUERY_DRIVER or '**/*-gcc*,**/*-g++*,**/*-cc,**/*-c++'),
+            -- clang-tidy checks from the nearest .clang-tidy
+            '--clang-tidy',
+            -- don't add #include lines on completion
+            '--header-insertion=never',
+          },
           -- finds compile_commands.json outside <root>/ and <root>/build/
           before_init = require('custom.clangd_cdb').before_init,
         },
