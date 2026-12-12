@@ -117,6 +117,7 @@ require('lazy').setup({
         },
       },
       spec = {
+        { '<leader>d', group = '[D]ebug' },
         { '<leader>g', group = '[G]it' },
         { '<leader>L', group = '[L]SP' },
         { '<leader>s', group = '[S]earch' },
@@ -276,6 +277,9 @@ require('lazy').setup({
         'yamlfmt',
         -- linters
         'yamllint',
+        -- debug adapters (C/C++/Rust use gdb or lldb-dap from the system)
+        'debugpy',
+        'delve',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
