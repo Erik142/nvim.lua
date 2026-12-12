@@ -53,6 +53,13 @@ return {
       desc = 'Git Log Line',
     },
     {
+      '<leader>gR',
+      function()
+        Snacks.gitbrowse()
+      end,
+      desc = 'Open Git remote in browser',
+    },
+    {
       '<leader>gs',
       function()
         Snacks.picker.git_status()
