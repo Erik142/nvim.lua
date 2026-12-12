@@ -75,6 +75,54 @@ require('lazy').setup({
         topdelete = { text = '‾' },
         changedelete = { text = '~' },
       },
+      on_attach = function(buf)
+        local gs = require 'gitsigns'
+        local function map(mode, l, r, desc)
+          vim.keymap.set(mode, l, r, { buffer = buf, desc = desc })
+        end
+        local function sel()
+          return { vim.fn.line '.', vim.fn.line 'v' }
+        end
+
+        -- in diff mode ]c/[c keep their built-in meaning
+        map('n', ']c', function()
+          if vim.wo.diff then
+            vim.cmd.normal { ']c', bang = true }
+          else
+            gs.nav_hunk 'next'
+          end
+        end, 'Next git hunk')
+        map('n', '[c', function()
+          if vim.wo.diff then
+            vim.cmd.normal { '[c', bang = true }
+          else
+            gs.nav_hunk 'prev'
+          end
+        end, 'Previous git hunk')
+
+        map('n', '<leader>hs', gs.stage_hunk, '[S]tage/unstage hunk')
+        map('n', '<leader>hr', gs.reset_hunk, '[R]eset hunk')
+        map('v', '<leader>hs', function()
+          gs.stage_hunk(sel())
+        end, '[S]tage/unstage selected lines')
+        map('v', '<leader>hr', function()
+          gs.reset_hunk(sel())
+        end, '[R]eset selected lines')
+        map('n', '<leader>hS', gs.stage_buffer, '[S]tage buffer')
+        map('n', '<leader>hR', gs.reset_buffer, '[R]eset buffer')
+        map('n', '<leader>hp', gs.preview_hunk, '[P]review hunk')
+        map('n', '<leader>hi', gs.preview_hunk_inline, 'Preview hunk [i]nline')
+        map('n', '<leader>hb', function()
+          gs.blame_line { full = true }
+        end, '[B]lame line')
+        map('n', '<leader>hB', gs.toggle_current_line_blame, 'Toggle line [B]lame')
+        map('n', '<leader>hd', gs.diffthis, '[D]iff against index')
+        map('n', '<leader>hD', function()
+          gs.diffthis '~'
+        end, '[D]iff against last commit')
+        map('n', '<leader>hq', gs.setqflist, 'Hunks to [q]uickfix')
+        map({ 'o', 'x' }, 'ih', gs.select_hunk, 'Inner git hunk')
+      end,
     },
   },
 
@@ -119,6 +167,7 @@ require('lazy').setup({
       spec = {
         { '<leader>d', group = '[D]ebug' },
         { '<leader>g', group = '[G]it' },
+        { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
         { '<leader>L', group = '[L]SP' },
         { '<leader>s', group = '[S]earch' },
       },
@@ -255,14 +304,36 @@ require('lazy').setup({
         neocmake = {},
         docker_compose_language_service = {},
         dockerls = {},
+        -- device tree (.dts, .dtsi, .dtso)
         ginko_ls = {},
         gopls = {},
         jsonls = {},
+        -- JetBrains' Kotlin server; Mason names its binary intellij-server
+        kotlin_lsp = {
+          cmd = { 'intellij-server', '--stdio' },
+        },
         marksman = {},
         postgres_lsp = {},
         protols = {},
-        pyright = {},
-        rust_analyzer = {},
+        pyright = {
+          settings = {
+            -- ruff organizes imports
+            pyright = { disableOrganizeImports = true },
+          },
+        },
+        -- lints and formats Python; pyright keeps hover and types
+        ruff = {
+          on_init = function(client)
+            client.server_capabilities.hoverProvider = false
+          end,
+        },
+        rust_analyzer = {
+          settings = {
+            ['rust-analyzer'] = {
+              check = { command = 'clippy' },
+            },
+          },
+        },
         terraformls = {},
         tflint = {},
         yamlls = {},
@@ -279,11 +350,11 @@ require('lazy').setup({
 
       local ensure_installed = vim.tbl_keys(servers)
       vim.list_extend(ensure_installed, {
+        -- Yocto's BitBake server, configured below
+        'language-server-bitbake',
         -- formatters used by conform (gofmt/rustfmt ship with their toolchains)
-        'black',
         'clang-format',
         'dockerfmt',
-        'isort',
         'shfmt',
         'stylua',
         'yamlfmt',
@@ -304,6 +375,17 @@ require('lazy').setup({
         server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
         vim.lsp.config(server_name, server)
       end
+
+      -- nvim-lspconfig has no config for the BitBake server Mason ships
+      -- (bitbake_language_server is a different, unmaintained one), so
+      -- mason-lspconfig doesn't enable it either.
+      vim.lsp.config('bitbake_ls', {
+        cmd = { 'language-server-bitbake', '--stdio' },
+        filetypes = { 'bitbake' },
+        root_markers = { 'oe-init-build-env', '.git' },
+        capabilities = capabilities,
+      })
+      vim.lsp.enable 'bitbake_ls'
 
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- mason-tool-installer installs everything above
@@ -334,7 +416,7 @@ require('lazy').setup({
         dockerfile = { 'dockerfmt' },
         go = { 'gofmt' },
         lua = { 'stylua' },
-        python = { 'isort', 'black' },
+        python = { 'ruff_organize_imports', 'ruff_format' },
         rust = { 'rustfmt' },
         sh = { 'shfmt' },
         yaml = { 'yamlfmt' },
@@ -357,6 +439,14 @@ require('lazy').setup({
           end
           return 'make install_jsregexp'
         end)(),
+        dependencies = {
+          {
+            'rafamadriz/friendly-snippets',
+            config = function()
+              require('luasnip.loaders.from_vscode').lazy_load()
+            end,
+          },
+        },
         opts = {},
       },
       'folke/lazydev.nvim',
@@ -388,7 +478,7 @@ require('lazy').setup({
   { 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = {} },
 
   {
-    'echasnovski/mini.nvim',
+    'nvim-mini/mini.nvim',
     config = function()
       -- Around/inside textobjects: va), yinq, ci'
       require('mini.ai').setup { n_lines = 500 }
@@ -396,6 +486,9 @@ require('lazy').setup({
       require('mini.surround').setup()
       -- Highlight trailing whitespace
       require('mini.trailspace').setup()
+      -- Color #rrggbb strings in their own color
+      local hipatterns = require 'mini.hipatterns'
+      hipatterns.setup { highlighters = { hex_color = hipatterns.gen_highlighter.hex_color() } }
     end,
   },
 
@@ -417,13 +510,15 @@ require('lazy').setup({
         'query',
         'vim',
         'vimdoc',
+        'bitbake',
+        'cpp',
         'css',
+        'devicetree',
         'javascript',
+        'kconfig',
+        'kotlin',
         'scss',
-        'svelte',
-        'tsx',
         'typst',
-        'vue',
       }
       require('nvim-treesitter').install(parsers)
 
