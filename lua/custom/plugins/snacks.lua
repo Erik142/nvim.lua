@@ -87,42 +87,5 @@ return {
       end,
       desc = 'Git Log File',
     },
-    -- LSP
-    {
-      '<leader>Ld',
-      function()
-        Snacks.picker.lsp_definitions()
-      end,
-      desc = 'Goto Definition',
-    },
-    {
-      '<leader>LD',
-      function()
-        Snacks.picker.lsp_declarations()
-      end,
-      desc = 'Goto Declaration',
-    },
-    {
-      '<leader>Lr',
-      function()
-        Snacks.picker.lsp_references()
-      end,
-      nowait = true,
-      desc = 'References',
-    },
-    {
-      '<leader>LI',
-      function()
-        Snacks.picker.lsp_implementations()
-      end,
-      desc = 'Goto Implementation',
-    },
-    {
-      '<leader>Lt',
-      function()
-        Snacks.picker.lsp_type_definitions()
-      end,
-      desc = 'Goto Type Definition',
-    },
   },
 }

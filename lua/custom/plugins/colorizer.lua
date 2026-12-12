@@ -1,1 +1,4 @@
-return { 'norcalli/nvim-colorizer.lua', lazy = true }
+return {
+  'norcalli/nvim-colorizer.lua',
+  cmd = { 'ColorizerToggle', 'ColorizerAttachToBuffer', 'ColorizerReloadAllBuffers' },
+}

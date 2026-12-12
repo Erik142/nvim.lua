@@ -13,13 +13,15 @@ local function find(root)
     return false
   end
   local best, best_mtime = false, -1
-  for name, type in vim.fs.dir(root, {
-    depth = 4,
-    skip = function(dir)
-      local b = vim.fs.basename(dir)
-      return not (b:match '^%.' or SKIP[b])
-    end,
-  }) do
+  for name, type in
+    vim.fs.dir(root, {
+      depth = 4,
+      skip = function(dir)
+        local b = vim.fs.basename(dir)
+        return not (b:match '^%.' or SKIP[b])
+      end,
+    })
+  do
     if (type == 'file' or type == 'link') and vim.fs.basename(name) == 'compile_commands.json' then
       local st = vim.uv.fs_stat(root .. '/' .. name)
       local mtime = st and (st.mtime.sec + st.mtime.nsec / 1e9) or -1

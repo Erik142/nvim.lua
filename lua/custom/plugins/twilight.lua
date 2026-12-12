@@ -1,1 +1,1 @@
-return { 'folke/twilight.nvim', opts = { dimming = { alpha = 0.25 } }, lazy = true }
+return { 'folke/twilight.nvim', cmd = 'Twilight', opts = { dimming = { alpha = 0.25 } } }

@@ -1,1 +1,1 @@
-return { "windwp/nvim-autopairs", opts = {}, lazy = true, event = 'InsertEnter' }
+return { 'windwp/nvim-autopairs', opts = {}, lazy = true, event = 'InsertEnter' }
