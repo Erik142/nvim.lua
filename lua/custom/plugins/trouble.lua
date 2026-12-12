@@ -1,1 +1,5 @@
-return { 'folke/trouble.nvim', lazy = true }
+return {
+  'folke/trouble.nvim',
+  opts = {},
+  cmd = 'Trouble',
+}
