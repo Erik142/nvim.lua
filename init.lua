@@ -237,7 +237,8 @@ require('lazy').setup({
           -- finds compile_commands.json outside <root>/ and <root>/build/
           before_init = require('custom.clangd_cdb').before_init,
         },
-        cmake = {},
+        -- cmake-language-server is unmaintained and crashes with pygls 2.x
+        neocmake = {},
         docker_compose_language_service = {},
         dockerls = {},
         ginko_ls = {},
