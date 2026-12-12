@@ -69,7 +69,8 @@ return {
             ["g."] = "actions.toggle_hidden",
             ["g\\"] = "actions.toggle_trash"
         },
-        use_default_keymaps = false
+        use_default_keymaps = false,
+        watch_for_changes = true
     },
     -- Optional dependencies
     dependencies = { "nvim-tree/nvim-web-devicons" }
