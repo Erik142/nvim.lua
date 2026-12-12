@@ -722,6 +722,13 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        -- formatters used by conform (gofmt/rustfmt ship with their toolchains)
+        'black',
+        'clang-format',
+        'dockerfmt',
+        'isort',
+        'shfmt',
+        'yamlfmt',
         'terraform-ls',
         'postgres-language-server',
       })
@@ -763,7 +770,7 @@ require('lazy').setup({
         bash = { 'shfmt' },
         c = { 'clang-format' },
         cpp = { 'clang-format' },
-        docker = { 'dockerfmt' },
+        dockerfile = { 'dockerfmt' },
         go = { 'gofmt' },
         lua = { 'stylua' },
         python = { 'isort', 'black' },
