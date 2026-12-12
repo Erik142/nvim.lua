@@ -486,6 +486,17 @@ require('lazy').setup({
       require('mini.surround').setup()
       -- Highlight trailing whitespace
       require('mini.trailspace').setup()
+      -- The Snacks dashboard reuses the startup buffer, which trailspace has
+      -- already highlighted, and pads its lines with spaces. Snacks sets its
+      -- filetype without firing FileType, so use its own event.
+      vim.api.nvim_create_autocmd('User', {
+        group = vim.api.nvim_create_augroup('trailspace-dashboard', { clear = true }),
+        pattern = 'SnacksDashboardOpened',
+        callback = function()
+          vim.b.minitrailspace_disable = true
+          MiniTrailspace.unhighlight()
+        end,
+      })
       -- Color #rrggbb strings in their own color
       local hipatterns = require 'mini.hipatterns'
       hipatterns.setup { highlighters = { hex_color = hipatterns.gen_highlighter.hex_color() } }
